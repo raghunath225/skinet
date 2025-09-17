@@ -25,9 +25,13 @@ public class SpecificationEvaluator<T> where T : BaseEntity
         {
             query = query.Distinct();
         }
+        if (spec.IsPagingEnabled)
+        {
+            query = query.Skip(spec.skip).Take(spec.Take);
+        }
         return query;
     }
-        public static IQueryable<TOutput> GetQuery<TSpec, TOutput>(IQueryable<T> query, ISpecification<T, TOutput> spec)
+    public static IQueryable<TOutput> GetQuery<TSpec, TOutput>(IQueryable<T> query, ISpecification<T, TOutput> spec)
     {
         if (spec.Criteria != null)
         {
@@ -48,7 +52,11 @@ public class SpecificationEvaluator<T> where T : BaseEntity
         }
         if (spec.isDistinct)
         {
-            selectQuery= selectQuery?.Distinct();
+            selectQuery = selectQuery?.Distinct();
+        }
+        if (spec.IsPagingEnabled)
+        {
+            selectQuery = selectQuery?.Skip(spec.skip).Take(spec.Take);
         }
         return selectQuery ?? query.Cast<TOutput>();
     }
